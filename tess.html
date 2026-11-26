@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Kelas XII MIPA 1 - Kebersamaan & Kenangan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi halus kustom */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Notifikasi Toast (Pengganti alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. HEADER & LOGO KELAS -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo & Nama Kelas -->
+                <div class="flex items-center gap-3.5 group cursor-pointer" onclick="openLogoModal()">
+                    <div id="classLogoContainer" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 overflow-hidden relative transition-transform group-hover:scale-105">
+                        <!-- Isi logo dirender lewat JS -->
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 id="headerClassName" class="font-display font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">XII MIPA 1</h1>
+                            <span class="edit-badge hidden text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">
+                                <i class="fas fa-pen text-[10px] mr-1"></i>Edit Logo
+                            </span>
+                        </div>
+                        <p id="headerClassSlogan" class="text-xs sm:text-sm text-slate-500 font-medium">Solidaritas Tanpa Batas • Angkatan 2026</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                    <a href="#foto-kelas" class="hover:text-indigo-600 transition-colors">Foto Kelas</a>
+                    <a href="#anggota" class="hover:text-indigo-600 transition-colors">Anggota Kelas</a>
+                    <a href="#jadwal" class="hover:text-indigo-600 transition-colors">Jadwal & Piket</a>
+                </nav>
+
+                <!-- Tombol Kontrol Mode Edit & Reset -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="toggleEditBtn" onclick="toggleEditMode()" class="flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">
+                        <i id="editIcon" class="fas fa-sliders text-indigo-600"></i>
+                        <span id="editBtnText" class="hidden sm:inline">Mode Edit</span>
+                    </button>
+                    <button onclick="openResetModal()" title="Reset ke Data Awal" class="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Mode Edit Aktif -->
+    <div id="editModeBanner" class="hidden bg-indigo-600 text-white text-xs sm:text-sm py-2.5 px-4 text-center font-medium shadow-inner">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <span><i class="fas fa-sparkles mr-1.5"></i><strong>Mode Edit Aktif!</strong> Anda dapat mengganti logo, foto kelas, serta menambah/mengedit kartu anggota.</span>
+            <button onclick="openLogoModal()" class="underline hover:text-indigo-200 font-semibold">Ubah Logo & Info Kelas</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20">
+
+        <!-- 2. HERO SECTION - FOTO SATU KELAS -->
+        <section id="foto-kelas" class="animate-fade-in">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-3">
+                    <i class="fas fa-camera-retro"></i> Potret Kebersamaan
+                </span>
+                <h2 id="heroTitle" class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+                    Keluarga Besar XII MIPA 1
+                </h2>
+                <p id="heroSubtitle" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Setiap sudut kelas menyimpan cerita, tawa, dan perjuangan yang tak akan tergantikan oleh waktu.
+                </p>
+            </div>
+
+            <!-- Bingkai Estetis Foto Satu Kelas -->
+            <div class="relative max-w-5xl mx-auto bg-white p-3 sm:p-5 rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 group">
+                <div class="relative overflow-hidden rounded-2xl bg-slate-100 aspect-[16/9] sm:aspect-[21/10]">
+                    <img id="classPhotoImg" 
+                         src="https://files.catbox.moe/4oaae9.png" 
+                         alt="Foto Satu Kelas" 
+                         onclick="openLightbox(this.src, document.getElementById('classPhotoCaption').innerText, 'Foto Bersama Satu Kelas')"
+                         class="w-full h-full object-cover cursor-zoom-in transition-transform duration-700 group-hover:scale-[1.02]">
+                    
+                    <!-- Overlay Gradien Bawah -->
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/80 via-slate-900/30 to-transparent p-4 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-none">
+                        <div class="text-white">
+                            <p class="text-xs uppercase tracking-wider text-indigo-300 font-semibold mb-1">Momen Spesial</p>
+                            <p id="classPhotoCaption" class="font-display text-base sm:text-xl font-bold leading-snug">
+                                Foto Studio & Kenangan Akhir Tahun Ajaran 2025/2026
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-2 text-xs text-white/90 bg-white/15 backdrop-blur-md px-3 py-1.5 rounded-xl w-fit">
+                            <i class="fas fa-expand"></i> Klik foto untuk memperbesar
+                        </span>
+                    </div>
+
+                    <!-- Tombol Ganti Foto Kelas (Muncul saat hover atau Mode Edit) -->
+                    <div id="editClassPhotoOverlay" class="absolute top-4 right-4 flex gap-2">
+                        <button onclick="openClassPhotoModal()" class="flex items-center gap-2 bg-white/95 hover:bg-white text-slate-800 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all hover:scale-105 border border-slate-200">
+                            <i class="fas fa-camera text-indigo-600"></i>
+                            <span>Ganti Foto Kelas</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistik Singkat Kelas -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-6 pt-4 sm:pt-5 px-2 text-center divide-x divide-slate-100">
+                    <div>
+                        <p id="statTotalMembers" class="font-display text-xl sm:text-2xl font-extrabold text-indigo-600">0</p>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Total Warga Kelas</p>
+                    </div>
+                    <div>
+                        <p id="statCoreTeam" class="font-display text-xl sm:text-2xl font-extrabold text-slate-800">0</p>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Wali & Pengurus</p>
+                    </div>
+                    <div>
+                        <p class="font-display text-xl sm:text-2xl font-extrabold text-emerald-600">100%</p>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">Solid & Kompak</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GALERI ANGGOTA KELAS (FOTO SENDIRI-SENDIRI) -->
+        <section id="anggota" class="scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-2">
+                        <i class="fas fa-users"></i> Profil Individu
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        Anggota & Pengurus Kelas
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">Klik foto anggota untuk melihat profil lengkap dan ukuran foto lebih besar.</p>
+                </div>
+
+                <!-- Tombol Tambah Anggota -->
+                <button onclick="openMemberModal()" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-md shadow-indigo-600/20 transition-all hover:-translate-y-0.5 w-full md:w-auto">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Tambah Anggota</span>
+                </button>
+            </div>
+
+            <!-- Bar Pencarian & Filter Peran -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 mb-8 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                <!-- Input Pencarian -->
+                <div class="relative w-full sm:w-80">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="renderMembers()" placeholder="Cari nama, jabatan, atau hobi..." 
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all">
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl w-full sm:w-auto overflow-x-auto">
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn active flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                        Semua
+                    </button>
+                    <button onclick="setFilter('pengurus')" id="filter-pengurus" class="filter-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Wali & Pengurus
+                    </button>
+                    <button onclick="setFilter('anggota')" id="filter-anggota" class="filter-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Anggota
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Anggota -->
+            <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Kartu anggota dirender oleh JavaScript -->
+            </div>
+
+            <!-- State Kosong jika pencarian tidak ditemukan -->
+            <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/80">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-800">Anggota tidak ditemukan</h3>
+                <p class="text-slate-500 text-sm mt-1">Coba gunakan kata kunci pencarian lain atau ubah filter kategori.</p>
+            </div>
+        </section>
+
+        <!-- 5. JADWAL PELAJARAN & JADWAL PIKET -->
+        <section id="jadwal" class="scroll-mt-24">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-2">
+                    <i class="fas fa-calendar-check"></i> Informasi Akademik & Kebersihan
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Jadwal Pelajaran & Piket Kelas
+                </h2>
+                <p class="text-slate-600 text-sm mt-1">Panduan harian agar kegiatan belajar mengajar dan kebersihan kelas selalu terjaga.</p>
+            </div>
+
+            <!-- Navigasi Tab Jadwal -->
+            <div class="flex justify-center mb-8">
+                <div class="inline-flex bg-slate-200/70 p-1.5 rounded-2xl">
+                    <button onclick="switchScheduleTab('pelajaran')" id="tab-pelajaran" class="px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-md">
+                        <i class="fas fa-book-open mr-2"></i>Jadwal Pelajaran
+                    </button>
+                    <button onclick="switchScheduleTab('piket')" id="tab-piket" class="px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fas fa-broom mr-2"></i>Jadwal Piket
+                    </button>
+                </div>
+            </div>
+
+            <!-- Konten Jadwal Pelajaran -->
+            <div id="content-pelajaran" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 animate-fade-in">
+                <!-- Senin -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <span class="font-display font-bold text-indigo-600 text-lg">Senin</span>
+                        <span class="text-xs font-medium bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg">07:00 - 15:00</span>
+                    </div>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Upacara Bendera</span><span class="text-slate-400 text-xs">07:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Matematika Wajib</span><span class="text-slate-400 text-xs">08:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Fisika</span><span class="text-slate-400 text-xs">10:15</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Bahasa Indonesia</span><span class="text-slate-400 text-xs">13:00</span></li>
+                    </ul>
+                </div>
+
+                <!-- Selasa -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <span class="font-display font-bold text-indigo-600 text-lg">Selasa</span>
+                        <span class="text-xs font-medium bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg">07:00 - 15:00</span>
+                    </div>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Kimia</span><span class="text-slate-400 text-xs">07:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Biologi</span><span class="text-slate-400 text-xs">09:15</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Bahasa Inggris</span><span class="text-slate-400 text-xs">11:30</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Sejarah Indonesia</span><span class="text-slate-400 text-xs">13:30</span></li>
+                    </ul>
+                </div>
+
+                <!-- Rabu -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <span class="font-display font-bold text-indigo-600 text-lg">Rabu</span>
+                        <span class="text-xs font-medium bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg">07:00 - 15:00</span>
+                    </div>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Matematika Minat</span><span class="text-slate-400 text-xs">07:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">PJOK / Olahraga</span><span class="text-slate-400 text-xs">09:15</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Pendidikan Agama</span><span class="text-slate-400 text-xs">11:30</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Seni Budaya</span><span class="text-slate-400 text-xs">13:30</span></li>
+                    </ul>
+                </div>
+
+                <!-- Kamis -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <span class="font-display font-bold text-indigo-600 text-lg">Kamis</span>
+                        <span class="text-xs font-medium bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg">07:00 - 15:00</span>
+                    </div>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Fisika</span><span class="text-slate-400 text-xs">07:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Kimia</span><span class="text-slate-400 text-xs">09:15</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">PPKn</span><span class="text-slate-400 text-xs">11:30</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Informatika / TIK</span><span class="text-slate-400 text-xs">13:30</span></li>
+                    </ul>
+                </div>
+
+                <!-- Jumat -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <span class="font-display font-bold text-indigo-600 text-lg">Jumat</span>
+                        <span class="text-xs font-medium bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-lg">07:00 - 11:30</span>
+                    </div>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Jumat Bersih / Senam</span><span class="text-slate-400 text-xs">07:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Biologi</span><span class="text-slate-400 text-xs">08:00</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Prakarya & KWU</span><span class="text-slate-400 text-xs">09:45</span></li>
+                        <li class="flex justify-between"><span class="font-medium text-slate-700">Bimbingan Konseling</span><span class="text-slate-400 text-xs">10:45</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Konten Jadwal Piket -->
+            <div id="content-piket" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-fade-in">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">SN</span>
+                        <h3 class="font-display font-bold text-slate-800">Piket Senin</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Arya Pratama</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Nabila Putri</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Dimas Anggara</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">SL</span>
+                        <h3 class="font-display font-bold text-slate-800">Piket Selasa</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-blue-500 text-xs"></i> Clara Shinta</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-blue-500 text-xs"></i> Rizky Ramadhan</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-blue-500 text-xs"></i> Fajar Nugroho</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm">RB</span>
+                        <h3 class="font-display font-bold text-slate-800">Piket Rabu</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs"></i> Salsabila Azzahra</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs"></i> Kevin Sanjaya</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500 text-xs"></i> Tari Lestari</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-sm">KM</span>
+                        <h3 class="font-display font-bold text-slate-800">Piket Kamis</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-amber-500 text-xs"></i> Bagas Saputra</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-amber-500 text-xs"></i> Melati Kusuma</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-amber-500 text-xs"></i> Hendra Wijaya</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2.5 pb-3 mb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-sm">JM</span>
+                        <h3 class="font-display font-bold text-slate-800">Piket Jumat</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Semua Anggota</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Kerja Bakti Kelas</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Cek Inventaris</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-20 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <i class="fas fa-graduation-cap text-indigo-600"></i>
+                <span id="footerClassName">XII MIPA 1</span>
+                <span>•</span>
+                <span class="font-normal text-slate-500">Dibuat dengan penuh kenangan</span>
+            </div>
+            <p class="text-xs text-slate-400">Data perubahan tersimpan otomatis di penyimpanan browser Anda.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALS / POP-UP INTERAKTIF                 -->
+    <!-- ========================================== -->
+
+    <!-- MODAL 1: KUSTOMISASI LOGO & IDENTITAS KELAS -->
+    <div id="logoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-900">Kustomisasi Logo & Kelas</h3>
+                <button onclick="closeModal('logoModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="logoForm" onsubmit="saveClassIdentity(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Kelas</label>
+                    <input type="text" id="inputClassName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none" placeholder="Contoh: XII MIPA 1">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Slogan / Angkatan</label>
+                    <input type="text" id="inputClassSlogan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none" placeholder="Contoh: Solidaritas Tanpa Batas • 2026">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Singkat Hero</label>
+                    <textarea id="inputHeroSubtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none"></textarea>
+                </div>
+
+                <!-- Pilihan Jenis Logo -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Tipe Logo Kelas</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setLogoType('icon')" id="btnLogoIcon" class="py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                            <i class="fas fa-icons"></i> Ikon / Inisial
+                        </button>
+                        <button type="button" onclick="setLogoType('image')" id="btnLogoImage" class="py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                            <i class="fas fa-image"></i> Upload Gambar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Opsi Ikon Bawaan -->
+                <div id="logoIconOptions" class="space-y-2">
+                    <label class="block text-xs text-slate-500">Pilih Ikon Bawaan:</label>
+                    <div class="grid grid-cols-5 gap-2">
+                        <button type="button" onclick="selectPresetIcon('fa-atom')" class="preset-icon-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-500 text-slate-700 flex justify-center"><i class="fas fa-atom text-lg"></i></button>
+                        <button type="button" onclick="selectPresetIcon('fa-graduation-cap')" class="preset-icon-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-500 text-slate-700 flex justify-center"><i class="fas fa-graduation-cap text-lg"></i></button>
+                        <button type="button" onclick="selectPresetIcon('fa-rocket')" class="preset-icon-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-500 text-slate-700 flex justify-center"><i class="fas fa-rocket text-lg"></i></button>
+                        <button type="button" onclick="selectPresetIcon('fa-crown')" class="preset-icon-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-500 text-slate-700 flex justify-center"><i class="fas fa-crown text-lg"></i></button>
+                        <button type="button" onclick="selectPresetIcon('INITIAL')" class="preset-icon-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-500 text-slate-700 flex justify-center font-display font-bold text-sm">XII</button>
+                    </div>
+                </div>
+
+                <!-- Opsi Upload Gambar Logo -->
+                <div id="logoImageOptions" class="hidden space-y-2">
+                    <label class="block text-xs text-slate-500">Upload Logo Sendiri (PNG/JPG):</label>
+                    <input type="file" id="logoFileInput" accept="image/*" onchange="handleImageUpload(event, 'logoPreviewImg')" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    <div class="mt-2 flex items-center gap-3">
+                        <img id="logoPreviewImg" src="" alt="Preview Logo" class="w-12 h-12 rounded-xl object-cover border border-slate-200 hidden">
+                        <span class="text-xs text-slate-400">Disarankan rasio 1:1 (persegi)</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('logoModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GANTI FOTO SATU KELAS -->
+    <div id="classPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-900">Ganti Foto Bersama Satu Kelas</h3>
+                <button onclick="closeModal('classPhotoModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveClassPhoto(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Foto dari Perangkat</label>
+                    <input type="file" id="classPhotoFileInput" accept="image/*" onchange="handleImageUpload(event, 'classPhotoPreview')" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                </div>
+
+                <div class="rounded-2xl overflow-hidden bg-slate-100 aspect-video border border-slate-200">
+                    <img id="classPhotoPreview" src="" alt="Preview Foto Kelas" class="w-full h-full object-cover">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Caption Kenangan Kelas</label>
+                    <input type="text" id="inputClassPhotoCaption" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                </div>
+
+                <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('classPhotoModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Simpan Foto Kelas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TAMBAH / EDIT ANGGOTA KELAS -->
+    <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h3 id="memberModalTitle" class="font-display font-bold text-lg text-slate-900">Tambah Anggota Baru</h3>
+                <button onclick="closeModal('memberModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="memberForm" onsubmit="saveMember(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="memberId">
+
+                <!-- Upload Foto Sendiri -->
+                <div class="flex items-center gap-4">
+                    <img id="memberPhotoPreview" src="https://placehold.co/200x200/e0e7ff/4f46e5?text=Foto" alt="Preview" class="w-20 h-20 rounded-2xl object-cover border-2 border-indigo-100 shrink-0">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Foto Profil (Sendiri)</label>
+                        <input type="file" id="memberPhotoInput" accept="image/*" onchange="handleImageUpload(event, 'memberPhotoPreview')" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-1">Pilih foto potret terbaik dari galeri.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap *</label>
+                    <input type="text" id="memberName" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Jabatan / Peran *</label>
+                        <input type="text" id="memberRole" required placeholder="Contoh: Ketua Kelas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
+                        <select id="memberCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none bg-white">
+                            <option value="pengurus">Wali & Pengurus</option>
+                            <option value="anggota">Anggota Kelas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Username Instagram</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+                        <input type="text" id="memberIg" placeholder="username_ig" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Hobi / Quote Singkat</label>
+                    <textarea id="memberQuote" rows="2" placeholder="Tuliskan motto hidup atau hobi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 outline-none"></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('memberModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Simpan Anggota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: LIGHTBOX / DETAIL FOTO BESAR -->
+    <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl animate-fade-in">
+            <div class="relative bg-slate-900 flex items-center justify-center max-h-[70vh]">
+                <img id="lightboxImg" src="" alt="Detail Foto" class="max-h-[70vh] w-auto object-contain">
+                <button onclick="closeModal('lightboxModal')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="lightboxBadge" class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-xs font-bold mb-1">Jabatan</span>
+                    <h3 id="lightboxTitle" class="font-display font-bold text-xl text-slate-900">Nama Anggota</h3>
+                    <p id="lightboxDesc" class="text-slate-600 text-sm mt-1">Quote atau keterangan foto</p>
+                </div>
+                <a id="lightboxIgLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold shadow-sm hover:opacity-95 shrink-0">
+                    <i class="fab fa-instagram text-base"></i>
+                    <span id="lightboxIgText">@username</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: KONFIRMASI HAPUS / RESET (Pengganti confirm()) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle" class="font-display font-bold text-lg text-slate-900">Konfirmasi</h3>
+            <p id="confirmMessage" class="text-slate-600 text-sm mt-2 mb-6">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('confirmModal')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Batal</button>
+                <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20 transition-colors">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & DATA MANAGEMENT         -->
+    <!-- ========================================== -->
+    <script>
+        // Kunci penyimpanan lokal browser
+        const STORAGE_KEY = 'web_kelas_data_v1';
+
+        // Data Bawaan (Default)
+        const defaultData = {
+            classInfo: {
+                name: 'XII MIPA 1',
+                slogan: 'Solidaritas Tanpa Batas • Angkatan 2026',
+                heroSubtitle: 'Setiap sudut kelas menyimpan cerita, tawa, dan perjuangan yang tak akan tergantikan oleh waktu.',
+                logoType: 'icon', // 'icon' atau 'image'
+                logoIcon: 'fa-atom',
+                logoImage: ''
+            },
+            classPhoto: {
+                url: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1400&q=80',
+                caption: 'Foto Studio & Kenangan Akhir Tahun Ajaran 2025/2026'
+            },
+            members: [
+                {
+                    id: 'm-1',
+                    name: 'Ibu Ratna Sari, S.Pd., M.Pd.',
+                    role: 'Wali Kelas',
+                    category: 'pengurus',
+                    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Jadilah generasi yang cerdas secara intelektual dan santun dalam berperilaku.',
+                    ig: 'ratnasari.edu'
+                },
+                {
+                    id: 'm-2',
+                    name: 'Arya Pratama',
+                    role: 'Ketua Kelas',
+                    category: 'pengurus',
+                    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Pemimpin bukan tentang jabatan, tapi tentang seberapa besar tanggung jawab kita.',
+                    ig: 'aryapratama_'
+                },
+                {
+                    id: 'm-3',
+                    name: 'Nabila Putri',
+                    role: 'Wakil Ketua Kelas',
+                    category: 'pengurus',
+                    photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Tetap tenang walau tugas menumpuk. Kopi dan kerja sama adalah kunci!',
+                    ig: 'nabilaputri.id'
+                },
+                {
+                    id: 'm-4',
+                    name: 'Clara Shinta',
+                    role: 'Sekretaris',
+                    category: 'pengurus',
+                    photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Mencatat setiap momen dan absensi dengan sepenuh hati.',
+                    ig: 'clarashinta'
+                },
+                {
+                    id: 'm-5',
+                    name: 'Dimas Anggara',
+                    role: 'Bendahara',
+                    category: 'pengurus',
+                    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Jangan lupa bayar uang kas tepat waktu demi kesejahteraan bersama.',
+                    ig: 'dimas.anggara'
+                },
+                {
+                    id: 'm-6',
+                    name: 'Salsabila Azzahra',
+                    role: 'Anggota Kelas',
+                    category: 'anggota',
+                    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Hobi melukis dan mendengarkan musik indie di jam istirahat.',
+                    ig: 'salsabila.az'
+                },
+                {
+                    id: 'm-7',
+                    name: 'Rizky Ramadhan',
+                    role: 'Anggota Kelas',
+                    category: 'anggota',
+                    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Tim futsal kelas garis keras. Salam olahraga!',
+                    ig: 'rizkyrmdhn'
+                },
+                {
+                    id: 'm-8',
+                    name: 'Melati Kusuma',
+                    role: 'Anggota Kelas',
+                    category: 'anggota',
+                    photo: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Belajar hari ini untuk masa depan yang lebih cerah.',
+                    ig: 'melatiksm'
+                }
+            ]
+        };
+
+        // State Aplikasi
+        let appData = JSON.parse(JSON.stringify(defaultData));
+        let isEditMode = false;
+        let currentFilter = 'all';
+        let tempLogoType = 'icon';
+        let tempLogoIcon = 'fa-atom';
+        let uploadedBase64Temp = {}; // Menyimpan hasil kompresi gambar sementara
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            loadFromStorage();
+            renderAll();
+        };
+
+        // Memuat data dari localStorage dengan penanganan error
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appData = { ...defaultData, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Gagal memuat dari localStorage:', e);
+            }
+        }
+
+        // Menyimpan data ke localStorage
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Penyimpanan browser penuh! Gunakan foto berukuran lebih kecil.', 'error');
+            }
+        }
+
+        // Render seluruh komponen UI
+        function renderAll() {
+            renderHeaderAndHero();
+            renderMembers();
+        }
+
+        // Render Header, Logo, dan Hero Section
+        function renderHeaderAndHero() {
+            const { classInfo, classPhoto } = appData;
+            
+            // Teks Header & Hero
+            document.getElementById('headerClassName').innerText = classInfo.name;
+            document.getElementById('headerClassSlogan').innerText = classInfo.slogan;
+            document.getElementById('heroTitle').innerText = `Keluarga Besar ${classInfo.name}`;
+            document.getElementById('heroSubtitle').innerText = classInfo.heroSubtitle;
+            document.getElementById('footerClassName').innerText = classInfo.name;
+            document.title = `Profil Kelas ${classInfo.name} - Kebersamaan & Kenangan`;
+
+            // Render Logo
+            const logoContainer = document.getElementById('classLogoContainer');
+            if (classInfo.logoType === 'image' && classInfo.logoImage) {
+                logoContainer.innerHTML = `<img src="${classInfo.logoImage}" alt="Logo Kelas" class="w-full h-full object-cover">`;
+            } else if (classInfo.logoIcon === 'INITIAL') {
+                const initials = classInfo.name.split(' ')[0].substring(0, 4);
+                logoContainer.innerHTML = `<span class="font-display font-extrabold text-base tracking-tighter">${initials}</span>`;
+            } else {
+                logoContainer.innerHTML = `<i class="fas ${classInfo.logoIcon || 'fa-atom'} text-xl"></i>`;
+            }
+
+            // Render Foto Satu Kelas
+            document.getElementById('classPhotoImg').src = classPhoto.url;
+            document.getElementById('classPhotoCaption').innerText = classPhoto.caption;
+        }
+
+        // Render Grid Kartu Anggota
+        function renderMembers() {
+            const grid = document.getElementById('membersGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            // Update statistik
+            document.getElementById('statTotalMembers').innerText = appData.members.length;
+            document.getElementById('statCoreTeam').innerText = appData.members.filter(m => m.category === 'pengurus').length;
+
+            // Filter data
+            const filtered = appData.members.filter(member => {
+                const matchesFilter = currentFilter === 'all' || member.category === currentFilter;
+                const matchesSearch = member.name.toLowerCase().includes(searchQuery) ||
+                                      member.role.toLowerCase().includes(searchQuery) ||
+                                      (member.quote && member.quote.toLowerCase().includes(searchQuery));
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(member => {
+                const isPengurus = member.category === 'pengurus';
+                const badgeClass = member.role.toLowerCase().includes('wali') 
+                    ? 'bg-amber-100 text-amber-800 border-amber-200' 
+                    : (isPengurus ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-slate-100 text-slate-600 border-slate-200');
+
+                const igClean = member.ig ? member.ig.replace('@', '').trim() : '';
+
+                return `
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-slate-200/60 transition-all duration-300 overflow-hidden flex flex-col group relative animate-fade-in">
+                    
+                    <!-- Tombol Edit & Hapus (Muncul di Mode Edit) -->
+                    ${isEditMode ? `
+                    <div class="absolute top-3 right-3 z-20 flex gap-1.5 bg-white/90 backdrop-blur-md p-1.5 rounded-xl shadow-md border border-slate-200">
+                        <button onclick="openMemberModal('${member.id}')" title="Edit Anggota" class="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center transition-colors">
+                            <i class="fas fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="confirmDeleteMember('${member.id}', '${member.name.replace(/'/g, "\\'")}')" title="Hapus Anggota" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white flex items-center justify-center transition-colors">
+                            <i class="fas fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                    ` : ''}
+
+                    <!-- Foto Anggota (Aspek rasio potret 4:5) -->
+                    <div onclick="openLightbox('${member.photo}', '${(member.quote || '').replace(/'/g, "\\'")}', '${member.name.replace(/'/g, "\\'")}', '${member.role.replace(/'/g, "\\'")}', '${igClean}')" 
+                         class="relative aspect-[4/4] bg-slate-100 overflow-hidden cursor-zoom-in">
+                        <img src="${member.photo}" 
+                             onerror="this.src='https://placehold.co/400x400/e0e7ff/4f46e5?text=Foto+Siswa'"
+                             alt="${member.name}" 
+                             class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
+                            <span class="bg-white/90 backdrop-blur-sm text-slate-800 text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-sm">
+                                <i class="fas fa-magnifying-glass-plus mr-1 text-indigo-600"></i>Lihat Foto
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Informasi Anggota -->
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${badgeClass} mb-2">
+                                ${member.role}
+                            </span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 leading-snug group-hover:text-indigo-600 transition-colors">
+                                ${member.name}
+                            </h3>
+                            <p class="text-slate-500 text-xs sm:text-sm mt-2 line-clamp-2 italic">
+                                "${member.quote || 'Siap mengukir prestasi dan kenangan indah!'}"
+                            </p>
+                        </div>
+
+                        <!-- Footer Kartu: Instagram -->
+                        <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                            ${igClean ? `
+                                <a href="https://instagram.com/${igClean}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-pink-600 transition-colors">
+                                    <i class="fab fa-instagram text-sm text-pink-500"></i>
+                                    <span>@${igClean}</span>
+                                </a>
+                            ` : `<span class="text-xs text-slate-400">Tidak ada IG</span>`}
+                            
+                            <button onclick="openLightbox('${member.photo}', '${(member.quote || '').replace(/'/g, "\\'")}', '${member.name.replace(/'/g, "\\'")}', '${member.role.replace(/'/g, "\\'")}', '${igClean}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                                Detail &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Toggle Mode Edit
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('toggleEditBtn');
+            const btnText = document.getElementById('editBtnText');
+            const banner = document.getElementById('editModeBanner');
+            const editBadges = document.querySelectorAll('.edit-badge');
+
+            if (isEditMode) {
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                document.getElementById('editIcon').classList.replace('text-indigo-600', 'text-white');
+                btnText.innerText = 'Selesai Edit';
+                banner.classList.remove('hidden');
+                editBadges.forEach(b => b.classList.remove('hidden'));
+                showToast('Mode Edit diaktifkan. Anda bebas mengubah konten.', 'info');
+            } else {
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                document.getElementById('editIcon').classList.replace('text-white', 'text-indigo-600');
+                btnText.innerText = 'Mode Edit';
+                banner.classList.add('hidden');
+                editBadges.forEach(b => b.classList.add('hidden'));
+            }
+            renderMembers();
+        }
+
+        // Filter Kategori Anggota
+        function setFilter(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`filter-${category}`);
+            activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+            renderMembers();
+        }
+
+        // Switch Tab Jadwal Pelajaran vs Piket
+        function switchScheduleTab(tab) {
+            const tabPelajaran = document.getElementById('tab-pelajaran');
+            const tabPiket = document.getElementById('tab-piket');
+            const contentPelajaran = document.getElementById('content-pelajaran');
+            const contentPiket = document.getElementById('content-piket');
+
+            if (tab === 'pelajaran') {
+                tabPelajaran.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+                tabPelajaran.classList.remove('text-slate-600');
+                tabPiket.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                tabPiket.classList.add('text-slate-600');
+
+                contentPelajaran.classList.remove('hidden');
+                contentPelajaran.classList.add('grid');
+                contentPiket.classList.add('hidden');
+                contentPiket.classList.remove('grid');
+            } else {
+                tabPiket.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+                tabPiket.classList.remove('text-slate-600');
+                tabPelajaran.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                tabPelajaran.classList.add('text-slate-600');
+
+                contentPiket.classList.remove('hidden');
+                contentPiket.classList.add('grid');
+                contentPelajaran.classList.add('hidden');
+                contentPelajaran.classList.remove('grid');
+            }
+        }
+
+        // ==========================================
+        // KOMPRESI GAMBAR & UPLOAD HANDLER
+        // ==========================================
+        function handleImageUpload(event, previewElementId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Kompres gambar menggunakan Canvas agar muat di localStorage
+                    const canvas = document.createElement('canvas');
+                    const maxDim = previewElementId === 'classPhotoPreview' ? 1200 : 500;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > maxDim) {
+                        height *= maxDim / width;
+                        width = maxDim;
+                    } else if (height > maxDim) {
+                        width *= maxDim / height;
+                        height = maxDim;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    uploadedBase64Temp[previewElementId] = compressedDataUrl;
+
+                    const previewEl = document.getElementById(previewElementId);
+                    previewEl.src = compressedDataUrl;
+                    previewEl.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // LOGIKA MODAL & PENYIMPANAN FORM
+        // ==========================================
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 1. Modal Logo & Info Kelas
+        function openLogoModal() {
+            const { classInfo } = appData;
+            document.getElementById('inputClassName').value = classInfo.name;
+            document.getElementById('inputClassSlogan').value = classInfo.slogan;
+            document.getElementById('inputHeroSubtitle').value = classInfo.heroSubtitle;
+            
+            tempLogoType = classInfo.logoType;
+            tempLogoIcon = classInfo.logoIcon;
+            uploadedBase64Temp['logoPreviewImg'] = classInfo.logoImage;
+
+            if (classInfo.logoImage) {
+                const prev = document.getElementById('logoPreviewImg');
+                prev.src = classInfo.logoImage;
+                prev.classList.remove('hidden');
+            }
+
+            setLogoType(tempLogoType);
+            selectPresetIcon(tempLogoIcon);
+            openModal('logoModal');
+        }
+
+        function setLogoType(type) {
+            tempLogoType = type;
+            const btnIcon = document.getElementById('btnLogoIcon');
+            const btnImage = document.getElementById('btnLogoImage');
+            const optIcon = document.getElementById('logoIconOptions');
+            const optImage = document.getElementById('logoImageOptions');
+
+            if (type === 'icon') {
+                btnIcon.classList.add('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+                btnImage.classList.remove('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+                optIcon.classList.remove('hidden');
+                optImage.classList.add('hidden');
+            } else {
+                btnImage.classList.add('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+                btnIcon.classList.remove('bg-indigo-50', 'border-indigo-500', 'text-indigo-700');
+                optImage.classList.remove('hidden');
+                optIcon.classList.add('hidden');
+            }
+        }
+
+        function selectPresetIcon(iconName) {
+            tempLogoIcon = iconName;
+            document.querySelectorAll('.preset-icon-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                if (btn.innerHTML.includes(iconName) || (iconName === 'INITIAL' && btn.innerText === 'XII')) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                }
+            });
+        }
+
+        function saveClassIdentity(e) {
+            e.preventDefault();
+            appData.classInfo.name = document.getElementById('inputClassName').value.trim();
+            appData.classInfo.slogan = document.getElementById('inputClassSlogan').value.trim();
+            appData.classInfo.heroSubtitle = document.getElementById('inputHeroSubtitle').value.trim();
+            appData.classInfo.logoType = tempLogoType;
+            appData.classInfo.logoIcon = tempLogoIcon;
+
+            if (tempLogoType === 'image' && uploadedBase64Temp['logoPreviewImg']) {
+                appData.classInfo.logoImage = uploadedBase64Temp['logoPreviewImg'];
+            }
+
+            saveToStorage();
+            renderHeaderAndHero();
+            closeModal('logoModal');
+            showToast('Logo dan identitas kelas berhasil diperbarui!', 'success');
+        }
+
+        // 2. Modal Foto Satu Kelas
+        function openClassPhotoModal() {
+            uploadedBase64Temp['classPhotoPreview'] = appData.classPhoto.url;
+            document.getElementById('classPhotoPreview').src = appData.classPhoto.url;
+            document.getElementById('inputClassPhotoCaption').value = appData.classPhoto.caption;
+            document.getElementById('classPhotoFileInput').value = '';
+            openModal('classPhotoModal');
+        }
+
+        function saveClassPhoto(e) {
+            e.preventDefault();
+            if (uploadedBase64Temp['classPhotoPreview']) {
+                appData.classPhoto.url = uploadedBase64Temp['classPhotoPreview'];
+            }
+            appData.classPhoto.caption = document.getElementById('inputClassPhotoCaption').value.trim();
+            
+            saveToStorage();
+            renderHeaderAndHero();
+            closeModal('classPhotoModal');
+            showToast('Foto bersama satu kelas berhasil diperbarui!', 'success');
+        }
+
+        // 3. Modal Tambah / Edit Anggota
+        function openMemberModal(memberId = null) {
+            document.getElementById('memberForm').reset();
+            document.getElementById('memberPhotoInput').value = '';
+            uploadedBase64Temp['memberPhotoPreview'] = null;
+
+            if (memberId) {
+                const member = appData.members.find(m => m.id === memberId);
+                if (!member) return;
+
+                document.getElementById('memberModalTitle').innerText = 'Edit Profil Anggota';
+                document.getElementById('memberId').value = member.id;
+                document.getElementById('memberName').value = member.name;
+                document.getElementById('memberRole').value = member.role;
+                document.getElementById('memberCategory').value = member.category;
+                document.getElementById('memberIg').value = member.ig || '';
+                document.getElementById('memberQuote').value = member.quote || '';
+                document.getElementById('memberPhotoPreview').src = member.photo;
+                uploadedBase64Temp['memberPhotoPreview'] = member.photo;
+            } else {
+                document.getElementById('memberModalTitle').innerText = 'Tambah Anggota Baru';
+                document.getElementById('memberId').value = '';
+                document.getElementById('memberCategory').value = 'anggota';
+                document.getElementById('memberPhotoPreview').src = 'https://placehold.co/400x400/e0e7ff/4f46e5?text=Foto+Siswa';
+            }
+            openModal('memberModal');
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const name = document.getElementById('memberName').value.trim();
+            const role = document.getElementById('memberRole').value.trim();
+            const category = document.getElementById('memberCategory').value;
+            const ig = document.getElementById('memberIg').value.replace('@', '').trim();
+            const quote = document.getElementById('memberQuote').value.trim();
+            const photo = uploadedBase64Temp['memberPhotoPreview'] || 'https://placehold.co/400x400/e0e7ff/4f46e5?text=' + encodeURIComponent(name.charAt(0));
+
+            if (id) {
+                // Update anggota yang ada
+                const idx = appData.members.findIndex(m => m.id === id);
+                if (idx !== -1) {
+                    appData.members[idx] = { id, name, role, category, photo, quote, ig };
+                    showToast(`Profil ${name} berhasil diperbarui!`, 'success');
+                }
+            } else {
+                // Tambah anggota baru
+                const newMember = {
+                    id: 'm-' + Date.now(),
+                    name,
+                    role,
+                    category,
+                    photo,
+                    quote,
+                    ig
+                };
+                appData.members.push(newMember);
+                showToast(`${name} berhasil ditambahkan ke kelas!`, 'success');
+            }
+
+            saveToStorage();
+            renderMembers();
+            closeModal('memberModal');
+        }
+
+        // Hapus Anggota
+        function confirmDeleteMember(id, name) {
+            document.getElementById('confirmTitle').innerText = 'Hapus Anggota Kelas?';
+            document.getElementById('confirmMessage').innerText = `Apakah Anda yakin ingin menghapus "${name}" dari daftar anggota kelas?`;
+            
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = function() {
+                appData.members = appData.members.filter(m => m.id !== id);
+                saveToStorage();
+                renderMembers();
+                closeModal('confirmModal');
+                showToast(`Data ${name} telah dihapus.`, 'info');
+            };
+            openModal('confirmModal');
+        }
+
+        // Reset Semua Data ke Awal
+        function openResetModal() {
+            document.getElementById('confirmTitle').innerText = 'Reset ke Data Contoh?';
+            document.getElementById('confirmMessage').innerText = 'Semua perubahan foto, logo, dan daftar anggota yang Anda buat akan dikembalikan ke pengaturan awal.';
+            
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = function() {
+                localStorage.removeItem(STORAGE_KEY);
+                appData = JSON.parse(JSON.stringify(defaultData));
+                renderAll();
+                closeModal('confirmModal');
+                showToast('Data kelas berhasil direset ke pengaturan awal.', 'success');
+            };
+            openModal('confirmModal');
+        }
+
+        // 4. Lightbox / Modal Foto Besar
+        function openLightbox(imgSrc, desc, title, badge = 'Potret Kelas', ig = '') {
+            document.getElementById('lightboxImg').src = imgSrc;
+            document.getElementById('lightboxTitle').innerText = title;
+            document.getElementById('lightboxDesc').innerText = desc || '';
+            document.getElementById('lightboxBadge').innerText = badge;
+
+            const igLink = document.getElementById('lightboxIgLink');
+            if (ig) {
+                igLink.href = `https://instagram.com/${ig}`;
+                document.getElementById('lightboxIgText').innerText = `@${ig}`;
+                igLink.classList.remove('hidden');
+                igLink.classList.add('inline-flex');
+            } else {
+                igLink.classList.add('hidden');
+                igLink.classList.remove('inline-flex');
+            }
+
+            openModal('lightboxModal');
+        }
+
+        // Sistem Notifikasi Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-circle-exclamation',
+                info: 'fa-info-circle'
+            };
+
+            toast.className = `${colors[type]} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fas ${icons[type]}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
